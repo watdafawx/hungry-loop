@@ -36,7 +36,10 @@ public final class RelicsUnlock {
             }
 
             // 2. Unlock: an ability at level 0 is researched-but-not-active.
-            if (abilityData.getLevel() < 1) {
+            // Relics 0.12.14+ has no ability levels: unlocking opens the research lock instead.
+            if (!RelicsCompat.UPGRADES) {
+                RelicsCompat.openLock(research);
+            } else if (abilityData.getLevel() < 1) {
                 abilityData.setLevel(1);
             }
         }

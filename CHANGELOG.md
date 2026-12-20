@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.2
+
+- Fixed: crash (NoSuchMethodError on `AbilityData.mayUpgrade()`) when opening an inventory or Curios screen with Relics 0.12.14 or newer, which removed ability upgrades. The loop's "+" badge now shows for a relic ability that can be researched or unlocked there; on older Relics it works as before. `/hungryloop gen` and `/hungryloop unlock` open the ability locks on the new Relics.
+
 ## 0.11.1
 
 - Fixed: relics leveled up from inside the loop screen (through Relics' own screen) dropped back to their old levels a couple of seconds later. Edits made to an item in the loop screen now reach the worn copy too.

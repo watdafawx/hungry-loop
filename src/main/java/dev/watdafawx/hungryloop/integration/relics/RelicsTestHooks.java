@@ -41,7 +41,8 @@ public final class RelicsTestHooks {
             var ability = abilities.getAbilityData(id);
             if (ability == null || ability.getTemplate() == null) continue;
             any = true;
-            if (ability.getLevel() < 1) return false;
+            if (RelicsCompat.UPGRADES ? ability.getLevel() < 1
+                    : !RelicsCompat.isLockOpen(ability.getResearchData())) return false;
             if (!ability.getTemplate().getResearchTemplate().getStars().isEmpty()
                     && !ability.getResearchData().isResearched()) return false;
         }

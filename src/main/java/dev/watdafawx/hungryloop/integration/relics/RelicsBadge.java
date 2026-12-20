@@ -30,7 +30,12 @@ public final class RelicsBadge {
             var abilities = relicData.getAbilitiesData();
             for (String ability : abilities.getAbilityIDs()) {
                 var abilityData = abilities.getAbilityData(ability);
-                if (abilityData != null && (abilityData.mayUpgrade() || abilityData.mayResearch())) {
+                if (abilityData == null) continue;
+                // Relics 0.12.14+ has no upgrades; an ability waiting to be unlocked wants attention instead.
+                boolean wants = RelicsCompat.UPGRADES
+                        ? abilityData.mayUpgrade() || abilityData.mayResearch()
+                        : RelicsCompat.mayUnlock(abilityData) || abilityData.mayResearch();
+                if (wants) {
                     return true;
                 }
             }
