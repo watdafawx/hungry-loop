@@ -19,16 +19,16 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.List;
-import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Adds a shiny Hungry Loop to a configured set of chest loot tables (see
- * {@code data/hungryloop/loot_modifier/shiny_hungry_loop.json}). Shiny loops are loot-only and start
+ * Adds a shiny Hungry Loop to any chest loot table, modded ones included (see
+ * {@code data/hungryloop/loot_modifiers/shiny_hungry_loop.json}). Shiny loops are loot-only and start
  * with several slots already unlocked.
  *
- * <p>The target tables and roll chance are codec fields rather than loot conditions - simpler than
- * chaining {@code any_of} over a dozen {@code loot_table_id} conditions in JSON.
+ * <p>A "chest table" is one under a {@code chests/} folder in any namespace: packs swap vanilla
+ * structures for modded ones, so a fixed table list misses most of what players open. The roll
+ * chance is a codec field.
  */
 public class ShinyLoopModifier extends LootModifier {
 
@@ -38,26 +38,28 @@ public class ShinyLoopModifier extends LootModifier {
     public static final Supplier<MapCodec<ShinyLoopModifier>> CODEC = REGISTER.register("shiny_loop",
             () -> RecordCodecBuilder.mapCodec(inst -> LootModifier.codecStart(inst)
                     .and(Codec.floatRange(0f, 1f).fieldOf("chance").forGetter(m -> m.chance))
-                    .and(ResourceLocation.CODEC.listOf().fieldOf("tables").forGetter(m -> List.copyOf(m.tables)))
                     .apply(inst, ShinyLoopModifier::new)));
 
     private final float chance;
-    private final Set<ResourceLocation> tables;
 
     /** For datagen. */
-    public static ShinyLoopModifier of(float chance, List<ResourceLocation> tables) {
-        return new ShinyLoopModifier(new LootItemCondition[0], chance, tables);
+    public static ShinyLoopModifier of(float chance) {
+        return new ShinyLoopModifier(new LootItemCondition[0], chance);
     }
 
-    protected ShinyLoopModifier(LootItemCondition[] conditions, float chance, List<ResourceLocation> tables) {
+    protected ShinyLoopModifier(LootItemCondition[] conditions, float chance) {
         super(conditions);
         this.chance = chance;
-        this.tables = new java.util.LinkedHashSet<>(tables); // ordered: datagen output stays stable
+    }
+
+    private static boolean isChestTable(ResourceLocation table) {
+        String path = table.getPath();
+        return path.startsWith("chests/") || path.contains("/chests/");
     }
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        if (!tables.contains(context.getQueriedLootTableId())) return generatedLoot;
+        if (!isChestTable(context.getQueriedLootTableId())) return generatedLoot;
         if (context.getRandom().nextFloat() >= chance) return generatedLoot;
 
         int base = Config.startSlots(true);

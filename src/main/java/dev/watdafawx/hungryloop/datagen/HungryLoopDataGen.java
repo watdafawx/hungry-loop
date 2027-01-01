@@ -24,7 +24,6 @@ import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.minecraft.data.tags.ItemTagsProvider;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -35,13 +34,8 @@ import java.util.concurrent.CompletableFuture;
 @EventBusSubscriber(modid = HungryLoop.MODID)
 public final class HungryLoopDataGen {
 
-    /** Structure chests the shiny loop can turn up in, and its chance per chest. */
-    static final float SHINY_CHANCE = 0.06f;
-    static final List<String> SHINY_TABLES = List.of(
-            "simple_dungeon", "abandoned_mineshaft", "jungle_temple", "desert_pyramid",
-            "stronghold_corridor", "stronghold_crossing", "woodland_mansion", "nether_bridge",
-            "bastion_treasure", "bastion_other", "ancient_city", "end_city_treasure",
-            "pillager_outpost", "shipwreck_treasure", "buried_treasure");
+    /** The shiny loop's chance per chest. */
+    static final float SHINY_CHANCE = 0.02f;
 
     private HungryLoopDataGen() {}
 
@@ -84,8 +78,7 @@ public final class HungryLoopDataGen {
 
         @Override
         protected void start() {
-            add("shiny_hungry_loop", ShinyLoopModifier.of(SHINY_CHANCE,
-                    SHINY_TABLES.stream().map(t -> ResourceLocation.withDefaultNamespace("chests/" + t)).toList()));
+            add("shiny_hungry_loop", ShinyLoopModifier.of(SHINY_CHANCE));
         }
     }
 

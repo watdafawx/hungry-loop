@@ -15,11 +15,17 @@ import dev.watdafawx.hungryloop.item.HungryLoopItem;
 import dev.watdafawx.hungryloop.menu.HungryLoopMenu;
 import dev.watdafawx.hungryloop.menu.LoopLocator;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -156,6 +162,29 @@ public final class LoopGameTests {
             return null;
         }
         return items;
+    }
+
+    @GameTest(template = "empty")
+    public static void shinyLoopDropsFromAnyChestTableOnly(GameTestHelper helper) {
+        int chest = loopsRolled(helper, "chests/village/village_plains_house");
+        if (chest == 0) helper.fail("no shiny loop in 1000 village chests");
+        if (chest > 60) helper.fail("far more than 2%: " + chest + " loops in 1000 chests");
+        if (loopsRolled(helper, "gameplay/fishing") != 0) helper.fail("loop from a non-chest table");
+        helper.succeed();
+    }
+
+    private static int loopsRolled(GameTestHelper helper, String path) {
+        var level = helper.getLevel();
+        var table = level.getServer().reloadableRegistries().getLootTable(
+                ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace(path)));
+        var params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+                .create(LootContextParamSets.CHEST);
+        int found = 0;
+        for (int i = 0; i < 1000; i++) {
+            for (ItemStack s : table.getRandomItems(params)) if (s.is(ModItems.HUNGRY_LOOP.get())) found++;
+        }
+        return found;
     }
 
     @GameTest(template = "empty")

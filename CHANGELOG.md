@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.3
+
+- Shiny loops can now turn up in any chest, modded structures included, at 2% per chest (before: 6%, in 15 vanilla chest types only).
+
 ## 0.11.2
 
 - Fixed: crash (NoSuchMethodError on `AbilityData.mayUpgrade()`) when opening an inventory or Curios screen with Relics 0.12.14 or newer, which removed ability upgrades. The loop's "+" badge now shows for a relic ability that can be researched or unlocked there; on older Relics it works as before. `/hungryloop gen` and `/hungryloop unlock` open the ability locks on the new Relics.

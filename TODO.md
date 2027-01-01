@@ -259,12 +259,11 @@ So the loop **grants real Curios slots** and mirrors its contents into them.
 
 ## Phase 7 — Loot & the shiny variant
 
-- [x] Shiny loot variant via a Global Loot Modifier (`ShinyLoopModifier`) — 6% chance in ~15
-      structure chest tables; target tables + chance are codec fields checked against
-      `LootContext.getQueriedLootTableId()`. File at `data/hungryloop/loot_modifiers/` (plural).
+- [x] Shiny loot variant via a Global Loot Modifier (`ShinyLoopModifier`) — 2% chance in any
+      `chests/` loot table, any namespace. File at `data/hungryloop/loot_modifiers/` (plural).
 - [x] Shiny loot loops roll 6–8 base slots ("double slots unlocked"), `shiny=true`, loot-only
 - [x] Shiny = slots only for v1 (no quality bonus)
-- [ ] Weight the base-slot roll toward 6; tune the chance and table list per pack
+- [ ] Weight the base-slot roll toward 6; tune the chance per pack
 - [x] Datagen (`datagen.HungryLoopDataGen`, `build.bat runData`, own `run-data/` with only Curios): recipe, loot modifier, `curios:loop` tag, item model. Lang + Curios slot/entity JSON stay hand-written. CI fails if `src/generated` drifts.
 - [ ] Loot tables via datagen
 
